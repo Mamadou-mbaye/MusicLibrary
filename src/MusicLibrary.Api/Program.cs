@@ -45,7 +45,13 @@ if (app.Environment.IsDevelopment())
 }
 app.UseHttpsRedirection();
 
-app.ConfigureApi();
+
+
+app.UseDefaultFiles();   // serve index.html alla radice "/"
+app.UseStaticFiles();    // serve i file dentro wwwroot
+
 app.UseCors("AllowSpecificOrigin");
+app.ConfigureApi();
+app.MapFallbackToFile("index.html");  // route sconosciute → Vue (per il router di Vue)
 
 app.Run();
