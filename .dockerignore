@@ -1,0 +1,41 @@
+# Metadati Git
+.git
+
+# Output di build e test .NET
+**/bin
+**/obj
+**/TestResults
+**/publish
+**/*.pdb
+
+# Dipendenze e output frontend
+**/node_modules
+**/dist
+**/dist-ssr
+**/coverage
+**/.vite
+**/.pnpm-store
+
+# Configurazioni locali e segreti
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/secrets.json
+**/.env
+**/.env.*
+!**/.env.example
+!frontend/MusicLibrary.Web/.env.production
+
+# Log e file temporanei
+**/*.log
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/pnpm-debug.log*
+**/*~
+
+# File di IDE e sistema operativo
+**/.vs
+**/.vscode
+**/.idea
+**/.DS_Store
+**/Thumbs.db
