@@ -1,0 +1,31 @@
+name: Build e push immagine Docker
+on: 
+  push:
+    branches: [main]
+
+env:
+  REGISTRY: gitea.modou.duckdns.org
+  IMAGE: gitea.modou.duckdns.org/modu/musiclibrary
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v4
+      
+      - name: Verifica accesso a Docker
+        run: docker version
+
+      - name: Login al registry di Gitea
+        env:
+          TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: echo "$TOKEN" | docker login $REGISTRY -u modu --password-stdin
+
+      - name: Build dell'immagine
+        run: docker build -t $IMAGE:${{ gitea.sha }} -t $IMAGE:latest .
+
+      - name: Push dell'immagine
+        run: |
+          docker push $IMAGE:${{ gitea.sha }}
+          docker push $IMAGE:latest
