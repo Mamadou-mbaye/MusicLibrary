@@ -115,7 +115,9 @@ const trackTagsLoad = async () => {
   try {
     const track = tracksStore.tracks.find((t) => t.id === trackId.value) as Track;
     if (!track) return;
-    const fileName = getFilenameSplit(track.path);
+    const fileName = getFileName(track.path);
+
+    console.log(fileName)
 
     emptyRecordMessage.value = `No tags available for ${fileName}.`;
     const { data } = await apiClient.get('/tracks/readTags/' + fileName);
@@ -129,14 +131,13 @@ const trackTagsLoad = async () => {
 const trackTagsSave = async () => {
   try {
     const { data } = await apiClient.post('/tracks/saveTags/', tracksTags.value);
-    console.log(data.saved);
+    console.log("Track tags saved: " + data.saved);
   } catch (error) {
     console.error(error);
   }
 };
-const getFilenameSplit = (path: string) => {
-  return path.split(/[\\/]/).pop() ?? path;
-};
+const getFileName = (path: string) =>
+  path.replace(/^.*[\\/]/, "").replace(/\s/g, "_").toLocaleLowerCase();
 
 onMounted(async () => {
   await tracksStore.TracksLoad();
