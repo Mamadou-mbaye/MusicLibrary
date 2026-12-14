@@ -40,6 +40,7 @@
   display: flex;
   gap: 1vw;
 }
+
 .filters {
   display: flex;
   gap: 1vw;
@@ -47,6 +48,7 @@
 </style>
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
+import { useToast } from 'vue-toastification';
 import { useRoute } from 'vue-router';
 import type { Album } from '@/types/album';
 import { useAlbumsStore } from '@/stores/albums';
@@ -65,6 +67,7 @@ import DupCheckForm from '@/components/DupCheckForm.vue';
 import AlbumsTable from '@/components/layout/AlbumsTable.vue';
 import LoadingForm from '@/components/LoadingForm.vue';
 
+const toast = useToast();
 const albumsStore = useAlbumsStore();
 
 const search = ref<string>('');
@@ -101,12 +104,23 @@ const handleEndDateChange = (dateInput: string) => (endDate.value = dateInput);
 const handleIdentified = (checkInput: boolean) => (identified.value = checkInput);
 const handleUnidentified = (checkInput: boolean) => (unidentified.value = checkInput);
 const handleDupplicate = (checkInput: boolean) => (duplicate.value = checkInput);
-const handleSync = async () => await albumsStore.AlbumsSync();
+const handleSync = async () => {
+  try {
+    await albumsStore.AlbumsSync();
+    toast.success('Albums synced.');
+  } catch {
+    toast.error("Couldn't sync albums. Please try again.");
+  }
+};
 const handleSort = (field: keyof Album) => {
   sort.state.value = toggleSort(sort.state.value, field);
   sort.field = field;
 };
 onMounted(async () => {
-  await albumsStore.AlbumsLoad();
+  try {
+    await albumsStore.AlbumsLoad();
+  } catch {
+    toast.error("Couldn't load albums. Please try again.");
+  }
 });
 </script>

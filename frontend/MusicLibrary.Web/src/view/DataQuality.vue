@@ -140,7 +140,7 @@ details > fieldset {
 </style>
 <script setup lang="ts">
 import { onMounted, computed } from 'vue';
-
+import { useToast } from 'vue-toastification';
 import type { Artist } from '@/types/artist';
 import type { Album } from '@/types/album';
 import type { Track } from '@/types/track';
@@ -155,6 +155,7 @@ import ArtistsTable from '@/components/layout/ArtistsTable.vue';
 import AlbumsTable from '@/components/layout/AlbumsTable.vue';
 import TracksTable from '@/components/layout/TracksTable.vue';
 
+const toast = useToast();
 const artistsStore = useArtistsStore();
 const UnidentifiedArtists = computed(
   () => filterUnidentified(artistsStore.artists, false, true) as Artist[],
@@ -174,8 +175,12 @@ const UnidentifiedTracks = computed(
 const duplicatedTracks = computed(() => filterDuplicate(tracksStore.tracks, true) as Track[]);
 
 onMounted(async () => {
-  await artistsStore.ArtistsLoad();
-  await albumsStore.AlbumsLoad();
-  await tracksStore.TracksLoad();
+  try {
+    await artistsStore.ArtistsLoad();
+    await albumsStore.AlbumsLoad();
+    await tracksStore.TracksLoad();
+  } catch {
+    toast.error("Couldn't load data quality records. Please try again.");
+  }
 });
 </script>

@@ -40,6 +40,7 @@ This application adds an additional layer for:
 - Pinia
 - pnpm
 - axios
+- vue-toastification
 
 ## Architecture
 

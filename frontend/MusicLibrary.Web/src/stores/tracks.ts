@@ -13,7 +13,7 @@ export const useTracksStore = defineStore('tracks', () => {
       const { data } = await apiClient.get('/tracks');
       tracks.value = data.tracks;
     } catch (error) {
-      console.error(error);
+      throw error;
     } finally {
       isLoading.value = false;
     }
@@ -25,7 +25,7 @@ export const useTracksStore = defineStore('tracks', () => {
       await apiClient.post('/tracks/sync');
       await TracksLoad();
     } catch (error) {
-      console.error(error);
+      throw error;
     } finally {
       isLoading.value = false;
     }

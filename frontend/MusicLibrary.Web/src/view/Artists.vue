@@ -37,6 +37,7 @@
 <style scoped></style>
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
+import { useToast } from 'vue-toastification';
 import type { Artist } from '@/types/artist';
 import { useArtistsStore } from '@/stores/artists';
 import {
@@ -53,6 +54,7 @@ import DupCheckForm from '@/components/DupCheckForm.vue';
 import ArtistsTable from '@/components/layout/ArtistsTable.vue';
 import LoadingForm from '@/components/LoadingForm.vue';
 
+const toast = useToast();
 const artistsStore = useArtistsStore();
 
 const search = ref<string>('');
@@ -83,12 +85,23 @@ const handleEndDateChange = (dateInput: string) => (endDate.value = dateInput.tr
 const handleIdentified = (checkInput: boolean) => (identified.value = checkInput);
 const handleUnidentified = (checkInput: boolean) => (unidentified.value = checkInput);
 const handleDupplicate = (checkInput: boolean) => (duplicate.value = checkInput);
-const handleSync = async () => await artistsStore.ArtistsSync();
+const handleSync = async () => {
+  try {
+    await artistsStore.ArtistsSync();
+    toast.success('Artists synced.');
+  } catch {
+    toast.error("Couldn't sync artists. Please try again.");
+  }
+};
 const handleSort = (field: keyof Artist) => {
   sort.state.value = toggleSort(sort.state.value, field);
   sort.field = field;
 };
 onMounted(async () => {
-  await artistsStore.ArtistsLoad();
+  try {
+    await artistsStore.ArtistsLoad();
+  } catch {
+    toast.error("Couldn't load artists. Please try again.");
+  }
 });
 </script>

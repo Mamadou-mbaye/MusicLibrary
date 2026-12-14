@@ -13,7 +13,7 @@ export const useArtistsStore = defineStore('artists', () => {
       const { data } = await apiClient.get('/artists');
       artists.value = data.artists;
     } catch (error) {
-      console.error(error);
+      throw error;
     } finally {
       isLoading.value = false;
     }
@@ -25,7 +25,7 @@ export const useArtistsStore = defineStore('artists', () => {
       await apiClient.post('/artists/sync');
       await ArtistsLoad();
     } catch (error) {
-      console.error(error);
+      throw error;
     } finally {
       isLoading.value = false;
     }

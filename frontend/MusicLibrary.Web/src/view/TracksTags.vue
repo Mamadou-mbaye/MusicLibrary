@@ -95,11 +95,13 @@ button {
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { useToast } from 'vue-toastification';
 import type { Track, TrackTags } from '@/types/track';
 import apiClient from '@/api/client';
 import { useTracksStore } from '@/stores/tracks';
 import LoadingForm from '@/components/LoadingForm.vue';
 
+const toast = useToast();
 const tracksTags = ref<TrackTags>();
 const isLoading = ref(true);
 const tracksStore = useTracksStore();
@@ -117,30 +119,36 @@ const trackTagsLoad = async () => {
     if (!track) return;
     const fileName = getFileName(track.path);
 
-    console.log(fileName)
-
     emptyRecordMessage.value = `No tags available for ${fileName}.`;
     const { data } = await apiClient.get('/tracks/readTags/' + fileName);
     tracksTags.value = data.trackTags;
-  } catch (error) {
-    console.error(error);
+    toast.success('Track tags loaded.');
+  } catch {
+    toast.error("Couldn't load track tags. Please try again.");
   } finally {
     isLoading.value = false;
   }
 };
 const trackTagsSave = async () => {
   try {
-    const { data } = await apiClient.post('/tracks/saveTags/', tracksTags.value);
-    console.log("Track tags saved: " + data.saved);
-  } catch (error) {
-    console.error(error);
+    await apiClient.post('/tracks/saveTags/', tracksTags.value);
+    toast.success('Track tags saved.');
+  } catch {
+    toast.error("Couldn't save track tags. Please try again.");
   }
 };
 const getFileName = (path: string) =>
-  path.replace(/^.*[\\/]/, "").replace(/\s/g, "_").toLocaleLowerCase();
+  path
+    .replace(/^.*[\\/]/, '')
+    .replace(/\s/g, '_')
+    .toLocaleLowerCase();
 
 onMounted(async () => {
-  await tracksStore.TracksLoad();
-  await trackTagsLoad();
+  try {
+    await tracksStore.TracksLoad();
+    await trackTagsLoad();
+  } catch {
+    toast.error("Couldn't load track data. Please try again.");
+  }
 });
 </script>

@@ -38,6 +38,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { useToast } from 'vue-toastification';
 import type { Track } from '@/types/track';
 import { useTracksStore } from '@/stores/tracks';
 import {
@@ -56,6 +57,7 @@ import DupCheckForm from '@/components/DupCheckForm.vue';
 import TracksTable from '@/components/layout/TracksTable.vue';
 import LoadingForm from '@/components/LoadingForm.vue';
 
+const toast = useToast();
 const tracksStore = useTracksStore();
 
 const search = ref<string>('');
@@ -98,13 +100,24 @@ const handleEndDateChange = (dateInput: string) => (endDate.value = dateInput);
 const handleIdentified = (checkInput: boolean) => (identified.value = checkInput);
 const handleUnidentified = (checkInput: boolean) => (unidentified.value = checkInput);
 const handleDupplicate = (checkInput: boolean) => (duplicate.value = checkInput);
-const handleSync = async () => await tracksStore.TracksSync();
+const handleSync = async () => {
+  try {
+    await tracksStore.TracksSync();
+    toast.success('Tracks synced.');
+  } catch {
+    toast.error("Couldn't sync tracks. Please try again.");
+  }
+};
 const handleSort = (field: keyof Track) => {
   sort.state.value = toggleSort(sort.state.value, field);
   sort.field = field;
 };
 
 onMounted(async () => {
-  await tracksStore.TracksLoad();
+  try {
+    await tracksStore.TracksLoad();
+  } catch {
+    toast.error("Couldn't load tracks. Please try again.");
+  }
 });
 </script>

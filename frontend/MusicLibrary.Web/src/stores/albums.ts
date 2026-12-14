@@ -13,7 +13,7 @@ export const useAlbumsStore = defineStore('albums', () => {
       const { data } = await apiClient.get('/albums');
       albums.value = data.albums;
     } catch (error) {
-      console.error(error);
+      throw error;
     } finally {
       isLoading.value = false;
     }
@@ -25,7 +25,7 @@ export const useAlbumsStore = defineStore('albums', () => {
       await apiClient.post('/albums/sync');
       await AlbumsLoad();
     } catch (error) {
-      console.error(error);
+      throw error;
     } finally {
       isLoading.value = false;
     }
