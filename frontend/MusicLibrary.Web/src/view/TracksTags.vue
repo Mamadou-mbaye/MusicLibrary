@@ -8,35 +8,50 @@
       <div class="fields-grid">
         <label for="track-title">
           Title
-          <input id="track-title" v-model="tracksTags.title" type="text" />
+          <input id="track-title" v-model="tracksTags.title" type="text" @focus="selectContent" />
         </label>
         <label for="track-artist">
           Artist
-          <input id="track-artist" v-model="tracksTags.artist" type="text" />
+          <input id="track-artist" v-model="tracksTags.artist" type="text" @focus="selectContent" />
         </label>
         <label for="track-album">
           Album
-          <input id="track-album" v-model="tracksTags.album" type="text" />
+          <input id="track-album" v-model="tracksTags.album" type="text" @focus="selectContent" />
         </label>
         <label for="track-number">
           Track Number
-          <input id="track-number" v-model.number="tracksTags.trackNumber" type="number" />
+          <input
+            id="track-number"
+            v-model.number="tracksTags.trackNumber"
+            type="number"
+            @focus="selectContent"
+          />
         </label>
         <label for="disc-number">
           Disc Number
-          <input id="disc-number" v-model.number="tracksTags.discNumber" type="number" />
+          <input
+            id="disc-number"
+            v-model.number="tracksTags.discNumber"
+            type="number"
+            @focus="selectContent"
+          />
         </label>
         <label for="track-genre">
           Genre
-          <input id="track-genre" v-model="tracksTags.genre" type="text" />
+          <input id="track-genre" v-model="tracksTags.genre" type="text" @focus="selectContent" />
         </label>
         <label for="track-year">
           Year
-          <input id="track-year" v-model.number="tracksTags.year" type="number" />
+          <input
+            id="track-year"
+            v-model.number="tracksTags.year"
+            type="number"
+            @focus="selectContent"
+          />
         </label>
         <label for="file-name">
           filename
-          <input id="file-name" v-model="tracksTags.fileName" type="text" />
+          <input id="file-name" v-model="tracksTags.fileName" type="text" @focus="selectContent" />
         </label>
       </div>
       <button type="submit" class="btn-primary">Save</button>
@@ -137,11 +152,12 @@ const trackTagsSave = async () => {
     toast.error("Couldn't save track tags. Please try again.");
   }
 };
-const getFileName = (path: string) =>
-  path
-    .replace(/^.*[\\/]/, '')
-    .replace(/\s/g, '_')
-    .toLocaleLowerCase();
+
+const selectContent = (event: FocusEvent) => {
+  (event.target as HTMLInputElement).select();
+};
+
+const getFileName = (path: string) => path.replace(/^.*[\\/]/, '').replace(/\s/g, '_');
 
 onMounted(async () => {
   try {
